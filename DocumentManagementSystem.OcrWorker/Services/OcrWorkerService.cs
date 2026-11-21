@@ -35,6 +35,7 @@ public class OcrWorkerService : BackgroundService
         await using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
         await channel.QueueDeclareAsync(QueueNames.Ocr, true, false, false, cancellationToken: stoppingToken);
         await channel.QueueDeclareAsync(QueueNames.Indexing, true, false, false, cancellationToken: stoppingToken);
+        await channel.QueueDeclareAsync(QueueNames.SummaryRequest, true, false, false, cancellationToken: stoppingToken); //queue für Summary, 
         await channel.BasicQosAsync(0, 1, false, stoppingToken);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
@@ -59,6 +60,24 @@ public class OcrWorkerService : BackgroundService
                 var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(result));
                 await channel.BasicPublishAsync("", QueueNames.Indexing, true,
                     new BasicProperties { Persistent = true }, body, stoppingToken);
+
+                if (!string.IsNullOrWhiteSpace(text))   //wenn text leer oder unleserlich ist, wird gamini nicht verwendet
+                {
+                    var summaryRequest = new SummaryRequestMessage
+                    {
+                        DocumentId = message.DocumentId,
+                        Text = text
+                    };
+                    var summaryBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(summaryRequest));
+                    await channel.BasicPublishAsync("", QueueNames.SummaryRequest, true,
+                        new BasicProperties { Persistent = true }, summaryBody, stoppingToken);
+                    _logger.LogInformation("Summary requested for document {DocumentId}", message.DocumentId);
+                }
+                else
+                {
+                    _logger.LogWarning("No text found in document {DocumentId}, no summary requested", message.DocumentId);
+                }
+
                 await channel.BasicAckAsync(ea.DeliveryTag, false, stoppingToken);
                 _logger.LogInformation("OCR completed for document {DocumentId}; queued for indexing", message.DocumentId);
             }

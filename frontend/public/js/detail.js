@@ -26,7 +26,7 @@ function renderDocument(doc) {
     addRow('ID', doc.id);
     addRow('Description', doc.description || '(none)');
     addRow('Uploaded', new Date(doc.uploadedAt).toLocaleString());
-    
+    addRow('Summary', doc.summary || 'Not available yet (reload the page in a few seconds)');
 
     editForm.elements.fileName.value = doc.fileName;
     editForm.elements.description.value = doc.description ?? '';

@@ -8,5 +8,7 @@ namespace Domain.Massages
     {
         public const string Ocr = "ocr_queue";
         public const string Indexing = "indexing_queue";
+        public const string SummaryRequest = "summary.request";
+        public const string SummaryResult = "summary.result";
     }
 }

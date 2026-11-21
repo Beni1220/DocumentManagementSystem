@@ -3,12 +3,13 @@ using DocumentManagementSystem.BusinessLogic.Messaging.Interfaces;
 using DocumentManagementSystem.BusinessLogic.Services;          
 using DocumentManagementSystem.BusinessLogic.Services.Interfaces;
 using DocumentManagementSystem.BusinessLogic.Storage;
+using DocumentManagementSystem.Consumers;
 using DocumentManagementSystem.DataAccess.Context;
 using DocumentManagementSystem.DataAccess.Repositories;
 using DocumentManagementSystem.DataAccess.Repositories.Interfaces;
 using DocumentManagementSystem.Exceptions;
-using DocumentManagementSystem.Storage.Interfaces;
 using DocumentManagementSystem.Services;
+using DocumentManagementSystem.Storage.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -37,6 +38,8 @@ builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(Program).Assembly));
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+builder.Services.AddHostedService<SummaryResultConsumer>();
 
 var app = builder.Build();
 

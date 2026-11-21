@@ -194,4 +194,14 @@ public class DocumentServiceTest
         _mockFileStorage.Verify(s => s.DeleteAsync("5.pdf"), Times.Once);
         _mockDocumentRepository.Verify(r => r.DeleteDocument(5), Times.Once);
     }
+
+    [Fact]
+    public void SaveSummary_CallsRepository()
+    {
+        // Act
+        _service.SaveSummary(5, "A short summary");
+
+        // Assert
+        _mockDocumentRepository.Verify(r => r.UpdateSummary(5, "A short summary"), Times.Once);
+    }
 }

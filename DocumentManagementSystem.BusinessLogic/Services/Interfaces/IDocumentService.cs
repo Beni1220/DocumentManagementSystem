@@ -24,6 +24,7 @@ namespace DocumentManagementSystem.BusinessLogic.Services.Interfaces
         /*
         Document UploadDocument(Document document);
         */
-        
+
+        void SaveSummary(int documentId, string summary);
     }
 }

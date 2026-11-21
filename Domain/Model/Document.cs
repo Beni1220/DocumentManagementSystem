@@ -13,5 +13,7 @@ namespace Domain.Model
         public string? Description { get; set; }
         public DateTime UploadedAt { get; set; }
 
+        public string? Summary { get; set; }
+
     }
 }

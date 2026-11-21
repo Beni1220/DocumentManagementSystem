@@ -210,8 +210,8 @@ services:
         condition: service_healthy
     environment:
       RabbitMQ__Host: rabbitmq
-      RabbitMQ__User: dms
-      RabbitMQ__Password: dms_secret
+      RabbitMQ__User: ${RABBITMQ_USER}
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
       Gemini__ApiKey: ${GEMINI_API_KEY}
       Gemini__Model: ${GEMINI_MODEL}
     restart: unless-stopped

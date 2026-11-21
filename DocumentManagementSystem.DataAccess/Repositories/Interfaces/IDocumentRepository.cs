@@ -14,7 +14,8 @@ namespace DocumentManagementSystem.DataAccess.Repositories.Interfaces
         Document GetDocument(int documentId);
         List<Document> ListDocuments();
 
-        Document UploadDocument(Document document); 
+        Document UploadDocument(Document document);
 
+        void UpdateSummary(int documentId, string summary);
     }
 }

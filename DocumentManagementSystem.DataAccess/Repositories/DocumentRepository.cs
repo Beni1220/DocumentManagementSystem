@@ -89,5 +89,12 @@ namespace DocumentManagementSystem.DataAccess.Repositories
                 throw new DataAccessException(errorMessage, ex);
             }
         }
+
+        public void UpdateSummary(int documentId, string summary)
+        {
+            var document = FindDocument(documentId);
+            document.Summary = summary;
+            Save($"Could not save the summary of document {documentId}.");
+        }
     }
 }

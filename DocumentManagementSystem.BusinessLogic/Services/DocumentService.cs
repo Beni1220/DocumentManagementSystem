@@ -91,5 +91,11 @@ namespace DocumentManagementSystem.BusinessLogic.Services
 
             return saved;
         }
+
+        public void SaveSummary(int documentId, string summary)
+        {
+            _documentRepository.UpdateSummary(documentId, summary);
+            _logger.LogInformation("Summary of document {DocumentId} saved", documentId);
+        }
     }
 }
