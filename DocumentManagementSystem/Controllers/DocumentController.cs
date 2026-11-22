@@ -101,7 +101,7 @@ public class DocumentController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        _service.DeleteDocument(id);
+        await _service.DeleteDocumentAsync(id);
         await _searchService.DeleteAsync(id, cancellationToken);
 
         _logger.LogInformation("Deleted document {DocumentId} from database and search index", id);
@@ -118,6 +118,18 @@ public class DocumentController : ControllerBase
             return NotFound(new { message = $"Document with ID {id} not found" });
         }
         return Ok(new { message = $"Get document with ID {id}", data = document });
+    }
+
+    [HttpGet("{id:int}/pdf")]
+    public async Task<IActionResult> OpenPdf(int id)
+    {
+        var content = await _service.OpenPdfAsync(id);
+        if (content is null)
+        {
+            return NotFound(new { message = "Dieses Dokument hat keine PDF-Datei." });
+        }
+
+        return File(content, "application/pdf", enableRangeProcessing: true);
     }
 
     [Consumes("multipart/form-data")]

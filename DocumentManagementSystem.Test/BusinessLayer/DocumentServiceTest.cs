@@ -111,24 +111,24 @@ public class DocumentServiceTest
     // ---------- Delete ----------
 
     [Fact]
-    public void DeleteDocument_CallsRepository()
+    public async Task DeleteDocument_CallsRepository()
     {
         // Act
-        _service.DeleteDocument(1);
+        await _service.DeleteDocumentAsync(1);
 
         // Assert
         _mockDocumentRepository.Verify(repo => repo.DeleteDocument(1), Times.Once);
     }
 
     [Fact]
-    public void DeleteDocument_Throws_WhenDocumentDoesNotExist()
+    public async Task DeleteDocument_Throws_WhenDocumentDoesNotExist()
     {
         // Arrange
         _mockDocumentRepository.Setup(repo => repo.DeleteDocument(1))
             .Throws(new DocumentNotFoundException(1));
 
         // Act & Assert
-        Assert.Throws<DocumentNotFoundException>(() => _service.DeleteDocument(1));
+        await Assert.ThrowsAsync<DocumentNotFoundException>(() => _service.DeleteDocumentAsync(1));
     }
 
     // ---------- Upload ----------

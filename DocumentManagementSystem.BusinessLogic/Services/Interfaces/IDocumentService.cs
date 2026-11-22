@@ -12,9 +12,10 @@ namespace DocumentManagementSystem.BusinessLogic.Services.Interfaces
 
         void UpdateDocument(int documentId, Document document);
 
-        void DeleteDocument(int documentId);
+        Task DeleteDocumentAsync(int documentId);
 
         Document GetDocument(int documentId);
+        Task<Stream?> OpenPdfAsync(int documentId);
 
         List<Document> ListDocuments();
 

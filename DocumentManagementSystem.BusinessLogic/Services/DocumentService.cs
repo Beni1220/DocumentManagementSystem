@@ -22,13 +22,13 @@ namespace DocumentManagementSystem.BusinessLogic.Services
             _fileStorage = fileStorage;
             _logger = logger;
         }
-        public void DeleteDocument(int documentId)
+        public async Task DeleteDocumentAsync(int documentId)
         {
             _documentRepository.DeleteDocument(documentId);
             string objectName = $"{documentId}.pdf";
             try
             {
-                _fileStorage.DeleteAsync(objectName);
+                await _fileStorage.DeleteAsync(objectName);
             }
             catch (StorageException)
             {
@@ -44,6 +44,17 @@ namespace DocumentManagementSystem.BusinessLogic.Services
         public List<Document> ListDocuments()
         {
             return _documentRepository.ListDocuments();
+        }
+
+        public async Task<Stream?> OpenPdfAsync(int documentId)
+        {
+            var document = _documentRepository.GetDocument(documentId);
+            if (document.SizeInBytes <= 0)
+            {
+                return null;
+            }
+
+            return await _fileStorage.DownloadAsync($"{documentId}.pdf");
         }
 
         public void UpdateDocument(int documentId, Document document)

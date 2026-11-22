@@ -141,15 +141,15 @@ public class DocumentPresentationTest
 
         // Assert
         Assert.IsType<NoContentResult>(result);
-        _mockDocumentService.Verify(s => s.DeleteDocument(1), Times.Once);
+        _mockDocumentService.Verify(s => s.DeleteDocumentAsync(1), Times.Once);
         _mockSearchService.Verify(s => s.DeleteAsync(1, CancellationToken.None), Times.Once);
     }
 
     [Fact]
     public async Task Delete_DoesNotRemoveIndexEntry_WhenDatabaseDeleteFails()
     {
-        _mockDocumentService.Setup(s => s.DeleteDocument(1))
-            .Throws(new DataAccessException("Database unavailable", new Exception()));
+        _mockDocumentService.Setup(s => s.DeleteDocumentAsync(1))
+            .ThrowsAsync(new DataAccessException("Database unavailable", new Exception()));
 
         await Assert.ThrowsAsync<DataAccessException>(() => _controller.Delete(1, CancellationToken.None));
 
