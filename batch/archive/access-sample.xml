@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessLogs source="external-gateway">
+  <event id="sample-001" occurredAt="2026-12-06T09:15:00Z" actor="alice" action="VIEW" resource="document/42" outcome="SUCCESS" />
+  <event id="sample-002" occurredAt="2026-12-06T09:17:00Z" actor="bob" action="DOWNLOAD" resource="document/42" outcome="DENIED" />
+</accessLogs>

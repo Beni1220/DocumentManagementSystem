@@ -3,6 +3,7 @@
     <Project Path="DocumentManagementSystem.GenAIWorker/GenAIWorker/GenAIWorker.csproj" />
   </Folder>
   <Project Path="DocumentManagementSystem.BusinessLogic/DocumentManagementSystem.BusinessLogic.csproj" />
+  <Project Path="DocumentManagementSystem.Batch/DocumentManagementSystem.Batch.csproj" />
   <Project Path="DocumentManagementSystem.DataAccess/DocumentManagementSystem.DataAccess.csproj" />
   <Project Path="DocumentManagementSystem.OcrWorker/DocumentManagementSystem.OcrWorker.csproj" />
   <Project Path="DocumentManagementSystem.IndexingWorker/DocumentManagementSystem.IndexingWorker.csproj" />

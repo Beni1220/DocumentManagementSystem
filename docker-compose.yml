@@ -1,4 +1,22 @@
 services:
+  batch:
+    build:
+      context: .
+      dockerfile: DocumentManagementSystem.Batch/Dockerfile
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      Batch__InputFolder: /batch/input
+      Batch__ArchiveFolder: /batch/archive
+      Batch__FilePattern: ${BATCH_FILE_PATTERN:-access-*.xml}
+      Batch__DailyTime: ${BATCH_DAILY_TIME:-01:00}
+      Batch__TimeZone: ${BATCH_TIME_ZONE:-Europe/Vienna}
+    volumes:
+      - ./batch/input:/batch/input
+      - ./batch/archive:/batch/archive
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
   db:
     image: postgres:17
     container_name: documentmanagement_db
