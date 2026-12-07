@@ -27,5 +27,16 @@ namespace DocumentManagementSystem.BusinessLogic.Services.Interfaces
         */
 
         void SaveSummary(int documentId, string summary);
+
+        Task<Document> UploadNewVersionAsync(
+        int documentId,
+        Document document,
+        Stream content,
+        long size,
+        string contentType);
+
+        List<DocumentVersion> GetDocumentVersions(int documentId);
+
+        Task<List<int>> DeleteDocumentGroupAsync(int documentId);
     }
 }

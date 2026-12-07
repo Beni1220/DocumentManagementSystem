@@ -54,6 +54,34 @@ namespace DocumentManagementSystem.DataAccess.Migrations
 
                     b.ToTable("Documents");
                 });
+
+            modelBuilder.Entity("Domain.Model.DocumentVersion", b =>
+                {
+                    b.Property<int>("GroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("GroupId", "Version");
+
+                    b.HasIndex("DocumentId")
+                        .IsUnique();
+
+                    b.ToTable("DocumentVersions");
+                });
+
+            modelBuilder.Entity("Domain.Model.DocumentVersion", b =>
+                {
+                    b.HasOne("Domain.Model.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 #pragma warning restore 612, 618
         }
     }

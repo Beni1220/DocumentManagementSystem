@@ -101,10 +101,17 @@ public class DocumentController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        await _service.DeleteDocumentAsync(id);
-        await _searchService.DeleteAsync(id, cancellationToken);
+        var deletedIds = await _service.DeleteDocumentGroupAsync(id);
 
-        _logger.LogInformation("Deleted document {DocumentId} from database and search index", id);
+        foreach (var deletedId in deletedIds)
+        {
+            await _searchService.DeleteAsync(
+                deletedId, cancellationToken);
+
+            _logger.LogInformation(
+                "Deleted document {DocumentId} from database and search index",
+                deletedId);
+        }
 
         return NoContent();
     }
@@ -171,5 +178,62 @@ public class DocumentController : ControllerBase
 
         _logger.LogInformation("Upload finished: document {DocumentId} created", saved.Id);
         return Created($"api/documents/{saved.Id}", saved);
+    }
+
+    [Consumes("multipart/form-data")]
+    [HttpPost("{id:int}/versions")]
+    public async Task<IActionResult> UploadNewVersion(
+    int id, IFormFile file, [FromForm] string? description)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        if (file == null || file.Length == 0)
+        {
+            return BadRequest(new { message = "No file uploaded" });
+        }
+
+        bool isPdf = file.ContentType.Equals(
+            "application/pdf",
+            StringComparison.OrdinalIgnoreCase);
+
+        if (!isPdf)
+        {
+            return BadRequest(new
+            {
+                message = "Only PDF files are allowed"
+            });
+        }
+
+        var dtoDocument = new DTODocument
+        {
+            FileName = file.FileName,
+            Description = description,
+            sizeInBytes = file.Length,
+            contentType = file.ContentType
+        };
+
+        var document = _mapper.Map<Document>(dtoDocument);
+
+        using var stream = file.OpenReadStream();
+
+        var saved = await _service.UploadNewVersionAsync(
+            id, document, stream, file.Length, file.ContentType);
+
+        return Created($"api/documents/{saved.Id}", saved);
+    }
+
+    [HttpGet("{id:int}/versions")]
+    public IActionResult GetVersions(int id)
+    {
+        var versions = _service.GetDocumentVersions(id);
+
+        return Ok(new
+        {
+            message = "Get document versions",
+            data = versions
+        });
     }
 }

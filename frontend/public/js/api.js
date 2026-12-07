@@ -51,3 +51,28 @@ export async function uploadDocument(file) {
     });
     return response.json();
 }
+export async function uploadNewVersion(id, file, description) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('description', description ?? '');
+
+    const response = await request(
+        `${BASE_URL}/${encodeURIComponent(id)}/versions`,
+        {
+            method: 'POST',
+            body: formData,
+        }
+    );
+
+    return response.json();
+}
+
+export async function getDocumentVersions(id) {
+    const response = await request(
+        `${BASE_URL}/${encodeURIComponent(id)}/versions`
+    );
+
+    const result = await response.json();
+    return result.data;
+}
+

@@ -17,5 +17,14 @@ namespace DocumentManagementSystem.DataAccess.Repositories.Interfaces
         Document UploadDocument(Document document);
 
         void UpdateSummary(int documentId, string summary);
+
+        DocumentVersion? GetDocumentVersion(int documentId);
+
+        List<DocumentVersion> GetDocumentVersions(int groupId);
+
+        void AddDocumentVersion(DocumentVersion version);
+
+        void AddDocumentVersions(params DocumentVersion[] versions);
+        void DeleteDocuments(List<int> documentIds);
     }
 }

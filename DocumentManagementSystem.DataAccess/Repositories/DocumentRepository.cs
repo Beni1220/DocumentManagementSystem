@@ -33,11 +33,20 @@ namespace DocumentManagementSystem.DataAccess.Repositories
         {
             try
             {
-                return _context.Documents.ToList();
+                var oldVersionIds = _context.DocumentVersions
+                    .Where(v => _context.DocumentVersions.Any(other =>
+                        other.GroupId == v.GroupId &&
+                        other.Version > v.Version))
+                    .Select(v => v.DocumentId);
+
+                return _context.Documents
+                    .Where(d => !oldVersionIds.Contains(d.Id))
+                    .ToList();
             }
             catch (Exception ex)
             {
-                throw new DataAccessException("Could not load the documents from the database.", ex);
+                throw new DataAccessException(
+                    "Could not load the documents from the database.", ex);
             }
         }
 
@@ -95,6 +104,56 @@ namespace DocumentManagementSystem.DataAccess.Repositories
             var document = FindDocument(documentId);
             document.Summary = summary;
             Save($"Could not save the summary of document {documentId}.");
+        }
+
+        public DocumentVersion? GetDocumentVersion(int documentId)
+        {
+            return _context.DocumentVersions
+                .FirstOrDefault(v => v.DocumentId == documentId);
+        }
+
+        public List<DocumentVersion> GetDocumentVersions(int groupId)
+        {
+            return _context.DocumentVersions
+                .Where(v => v.GroupId == groupId)
+                .OrderBy(v => v.Version)
+                .ToList();
+        }
+
+        public void AddDocumentVersion(DocumentVersion version)
+        {
+            _context.DocumentVersions.Add(version);
+            Save("Could not save document version.");
+        }
+
+        public void AddDocumentVersions(params DocumentVersion[] versions)
+        {
+            _context.DocumentVersions.AddRange(versions);
+
+            try
+            {
+                Save("Could not save document versions.");
+            }
+            catch
+            {
+                foreach (var version in versions)
+                {
+                    _context.Entry(version).State = EntityState.Detached;
+                }
+
+                throw;
+            }
+        }
+
+        public void DeleteDocuments(List<int> documentIds)
+        {
+            var documents = _context.Documents
+                .Where(d => documentIds.Contains(d.Id))
+                .ToList();
+
+            _context.Documents.RemoveRange(documents);
+
+            Save("Could not delete the documents.");
         }
     }
 }

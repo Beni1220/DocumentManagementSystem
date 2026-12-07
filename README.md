@@ -36,5 +36,10 @@ Verify the sample data with:
 ```powershell
 docker compose exec db psql -U $env:POSTGRES_USER -d $env:POSTGRES_DB -c 'SELECT source, event_id, occurred_at, actor, action, resource, outcome FROM access_log_imports ORDER BY occurred_at;'
 ```
+if it doens't work try this
+```powershell
+"SELECT source, event_id, occurred_at, actor, action, resource, outcome FROM access_log_imports ORDER BY occurred_at;" | docker compose exec -T db sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
+```
+
 
 To prepare the submission ZIP after running the build and integration test, run `powershell -ExecutionPolicy Bypass -File scripts/package-sprint6.ps1`. It creates `DocumentManagementSystem-Sprint6.zip` without local secrets such as `.env`, build outputs, or archived input files. Upload that ZIP to the Moodle Sprint 6 submission.

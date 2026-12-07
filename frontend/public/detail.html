@@ -26,8 +26,28 @@
             <button type="submit">Save changes</button>
             <p id="edit-error" class="error" role="alert"></p>
         </form>
+        <dl id="details">
+            <section id="version-section">
+                <h2>Version history</h2>
 
-        <button id="delete-button" class="danger" hidden>Delete document</button>
+                <select id="version-select"></select>
+
+                <p id="version-error" class="error"></p>
+            </section>
+
+            <section id="pdf-section">
+                <h2>PDF Preview</h2>
+
+                <iframe id="pdf-preview"
+                        title="PDF Preview"
+                        width="100%"
+                        height="650">
+                </iframe>
+            </section>
+        </dl>
+        <button id="delete-button" class="danger" hidden>
+            Delete document and all versions
+        </button>
     </main>
 
     <script type="module" src="js/detail.js"></script>

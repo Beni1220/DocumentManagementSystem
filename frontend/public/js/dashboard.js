@@ -1,4 +1,12 @@
-import { getDocuments, deleteDocument, uploadDocument, searchDocuments } from './api.js';
+import {
+    getDocuments,
+    deleteDocument,
+    uploadDocument,
+    searchDocuments,
+    getDocumentVersions,
+    uploadNewVersion
+} from './api.js';
+
 
 const list = document.getElementById('list');
 const listError = document.getElementById('list-error');
@@ -42,20 +50,49 @@ function createListItem(doc) {
     link.textContent = doc.fileName;
     link.href = `detail.html?id=${doc.id}`;
 
+    const versionLabel = document.createElement('span');
+    versionLabel.textContent = '...';
+    versionLabel.className = 'version-badge';
+
+    getDocumentVersions(doc.id)
+        .then(versions => {
+            const latest = Math.max(
+                ...versions.map(v => v.version)
+            );
+            versionLabel.textContent = `V${latest}`;
+        })
+        .catch(() => {
+            versionLabel.textContent = 'V?';
+        });
+
     const description = document.createElement('span');
-    description.textContent = doc.description ? ` - ${doc.description}` : '';
+    description.textContent = doc.description
+        ? ` - ${doc.description}` : '';
+
+    const versionButton = document.createElement('button');
+    versionButton.textContent = '+ New version';
+    versionButton.addEventListener('click', () =>
+        handleNewVersion(doc));
 
     const deleteButton = document.createElement('button');
     deleteButton.textContent = 'Delete';
     deleteButton.className = 'danger';
-    deleteButton.addEventListener('click', () => handleDelete(doc));
+    deleteButton.addEventListener('click', () =>
+        handleDelete(doc));
 
-    item.append(link, description, deleteButton);
+    item.append(
+        link,
+        versionLabel,
+        description,
+        versionButton,
+        deleteButton
+    );
+
     return item;
 }
 
 async function handleDelete(doc) {
-    if (!confirm(`Delete "${doc.fileName}"?`)) {
+    if (!confirm(`Delete "${doc.fileName}" and all its versions?`)) {
         return;
     }
     try {
@@ -138,6 +175,46 @@ clearSearchButton.addEventListener('click', async () => {
     searchStatus.textContent = '';
     await loadDocuments();
 });
+
+function handleNewVersion(doc) {
+    const input = document.createElement('input');
+
+    input.type = 'file';
+    input.accept = 'application/pdf';
+
+    input.addEventListener('change', async () => {
+        const file = input.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        if (!confirm(`Upload a new version of "${doc.fileName}"?`)) {
+            return;
+        }
+
+        try {
+            listError.textContent = '';
+
+            await uploadNewVersion(
+                doc.id,
+                file,
+                doc.description
+            );
+
+            searchInput.value = '';
+            searchStatus.textContent = '';
+
+            await loadDocuments();
+
+        } catch (error) {
+            listError.textContent =
+                `Could not upload new version (${error.message})`;
+        }
+    });
+
+    input.click();
+}
 
 uploadButton.addEventListener('click', handleFileUpload);
 

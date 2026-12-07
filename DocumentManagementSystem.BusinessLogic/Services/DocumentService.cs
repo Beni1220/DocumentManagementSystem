@@ -108,5 +108,115 @@ namespace DocumentManagementSystem.BusinessLogic.Services
             _documentRepository.UpdateSummary(documentId, summary);
             _logger.LogInformation("Summary of document {DocumentId} saved", documentId);
         }
+
+        public async Task<Document> UploadNewVersionAsync(
+            int documentId,
+            Document document,
+            Stream content,
+            long size,
+            string contentType)
+        {
+            var existing = _documentRepository.GetDocument(documentId);
+
+            var currentVersion =
+                _documentRepository.GetDocumentVersion(documentId);
+
+            int groupId = currentVersion?.GroupId ?? existing.Id;
+
+            var versions =
+                _documentRepository.GetDocumentVersions(groupId);
+
+            int nextVersion = versions.Count == 0
+                ? 2
+                : versions.Max(v => v.Version) + 1;
+
+            var saved = await UploadDocumentAsync(
+                document, content, size, contentType);
+
+            var newVersion = new DocumentVersion
+            {
+                GroupId = groupId,
+                DocumentId = saved.Id,
+                Version = nextVersion
+            };
+
+            try
+            {
+                if (currentVersion == null)
+                {
+                    var originalVersion = new DocumentVersion
+                    {
+                        GroupId = groupId,
+                        DocumentId = existing.Id,
+                        Version = 1
+                    };
+
+                    _documentRepository.AddDocumentVersions(
+                        originalVersion, newVersion);
+                }
+                else
+                {
+                    _documentRepository.AddDocumentVersions(newVersion);
+                }
+            }
+            catch
+            {
+                await DeleteDocumentAsync(saved.Id);
+                throw;
+            }
+
+            return saved;
+        }
+
+        public List<DocumentVersion> GetDocumentVersions(int documentId)
+        {
+            var document = _documentRepository.GetDocument(documentId);
+
+            var version = _documentRepository.GetDocumentVersion(documentId);
+
+            if (version == null)
+            {
+                return new List<DocumentVersion>
+            {
+            new DocumentVersion
+                    {
+                        GroupId = document.Id,
+                        DocumentId = document.Id,
+                        Version = 1
+                    }
+                };
+            }
+
+            return _documentRepository.GetDocumentVersions(version.GroupId);
+        }
+
+        public async Task<List<int>> DeleteDocumentGroupAsync(int documentId)
+        {
+            var versions = GetDocumentVersions(documentId);
+
+            var documentIds = versions
+                .Select(v => v.DocumentId)
+                .ToList();
+
+            _documentRepository.DeleteDocuments(documentIds);
+
+            foreach (var id in documentIds)
+            {
+                string objectName = $"{id}.pdf";
+
+                try
+                {
+                    await _fileStorage.DeleteAsync(objectName);
+                }
+                catch (StorageException)
+                {
+                    _logger.LogWarning(
+                        "File {ObjectName} could not be removed from the storage",
+                        objectName);
+                }
+            }
+
+            return documentIds;
+        }
     }
 }

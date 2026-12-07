@@ -112,6 +112,48 @@ dd {
     color: #b91c1c;
 }
 
+.version-badge {
+    background: #e5e7eb;
+    color: #374151;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+li {
+    flex-wrap: wrap;
+}
+
+    li button:not(.danger) {
+        margin-left: auto;
+    }
+
+    li button.danger {
+        margin-left: 0;
+    }
+
+#version-section,
+#pdf-section {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+#version-select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+#pdf-preview {
+    border: none;
+    border-radius: 6px;
+}
+
 [hidden] {
     display: none !important;
 }
