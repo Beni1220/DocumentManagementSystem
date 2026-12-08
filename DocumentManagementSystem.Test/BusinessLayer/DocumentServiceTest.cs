@@ -204,4 +204,171 @@ public class DocumentServiceTest
         // Assert
         _mockDocumentRepository.Verify(r => r.UpdateSummary(5, "A short summary"), Times.Once);
     }
+
+    [Fact]
+    public async Task UploadNewVersion_CreatesVersion2()
+    {
+        // Arrange
+        var document = new Document { FileName = "updated.pdf" };
+
+        _mockDocumentRepository.Setup(r => r.GetDocument(1))
+            .Returns(new Document { Id = 1 });
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersions(1))
+            .Returns(new List<DocumentVersion>());
+
+        _mockDocumentRepository.Setup(r => r.UploadDocument(document))
+            .Returns(new Document { Id = 2 });
+
+        using var content = new MemoryStream();
+
+        // Act
+        await _service.UploadNewVersionAsync(
+            1, document, content, 0, "application/pdf");
+
+        // Assert
+        _mockDocumentRepository.Verify(r => r.AddDocumentVersions(
+            It.Is<DocumentVersion[]>(v =>
+                v.Length == 2 &&
+                v[0].GroupId == 1 &&
+                v[0].DocumentId == 1 &&
+                v[0].Version == 1 &&
+                v[1].GroupId == 1 &&
+                v[1].DocumentId == 2 &&
+                v[1].Version == 2)),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UploadNewVersion_IncrementsVersion()
+    {
+        // Arrange
+        var versions = new List<DocumentVersion>
+    {
+        new DocumentVersion { GroupId = 1, DocumentId = 1, Version = 1 },
+        new DocumentVersion { GroupId = 1, DocumentId = 2, Version = 2 }
+    };
+
+        var document = new Document { FileName = "third.pdf" };
+
+        _mockDocumentRepository.Setup(r => r.GetDocument(2))
+            .Returns(new Document { Id = 2 });
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersion(2))
+            .Returns(versions[1]);
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersions(1))
+            .Returns(versions);
+
+        _mockDocumentRepository.Setup(r => r.UploadDocument(document))
+            .Returns(new Document { Id = 3 });
+
+        using var content = new MemoryStream();
+
+        // Act
+        await _service.UploadNewVersionAsync(
+            2, document, content, 0, "application/pdf");
+
+        // Assert
+        _mockDocumentRepository.Verify(r => r.AddDocumentVersions(
+            It.Is<DocumentVersion[]>(v =>
+                v.Length == 1 &&
+                v[0].GroupId == 1 &&
+                v[0].DocumentId == 3 &&
+                v[0].Version == 3)),
+            Times.Once);
+    }
+
+    [Fact]
+    public void GetDocumentVersions_ReturnsAllVersions()
+    {
+        // Arrange
+        var versions = new List<DocumentVersion>
+    {
+        new DocumentVersion { GroupId = 1, DocumentId = 1, Version = 1 },
+        new DocumentVersion { GroupId = 1, DocumentId = 2, Version = 2 }
+    };
+
+        _mockDocumentRepository.Setup(r => r.GetDocument(2))
+            .Returns(new Document { Id = 2 });
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersion(2))
+            .Returns(versions[1]);
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersions(1))
+            .Returns(versions);
+
+        // Act
+        var result = _service.GetDocumentVersions(2);
+
+        // Assert
+        Assert.Equal(2, result.Count);
+        Assert.Equal(versions, result);
+    }
+
+    [Fact]
+    public async Task DeleteDocumentGroup_DeletesAllVersions()
+    {
+        // Arrange
+        var versions = new List<DocumentVersion>
+    {
+        new DocumentVersion { GroupId = 1, DocumentId = 1, Version = 1 },
+        new DocumentVersion { GroupId = 1, DocumentId = 2, Version = 2 }
+    };
+
+        _mockDocumentRepository.Setup(r => r.GetDocument(2))
+            .Returns(new Document { Id = 2 });
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersion(2))
+            .Returns(versions[1]);
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersions(1))
+            .Returns(versions);
+
+        // Act
+        var result = await _service.DeleteDocumentGroupAsync(2);
+
+        // Assert
+        Assert.Equal(new[] { 1, 2 }, result.ToArray());
+
+        _mockDocumentRepository.Verify(r => r.DeleteDocuments(
+            It.Is<List<int>>(ids => ids.SequenceEqual(new[] { 1, 2 }))),
+            Times.Once);
+
+        _mockFileStorage.Verify(s => s.DeleteAsync("1.pdf"), Times.Once);
+        _mockFileStorage.Verify(s => s.DeleteAsync("2.pdf"), Times.Once);
+    }
+
+    [Fact]
+    public async Task UploadNewVersion_RollsBackOnFailure()
+    {
+        // Arrange
+        var document = new Document { FileName = "updated.pdf" };
+
+        _mockDocumentRepository.Setup(r => r.GetDocument(1))
+            .Returns(new Document { Id = 1 });
+
+        _mockDocumentRepository.Setup(r => r.GetDocumentVersions(1))
+            .Returns(new List<DocumentVersion>());
+
+        _mockDocumentRepository.Setup(r => r.UploadDocument(document))
+            .Returns(new Document { Id = 2 });
+
+        _mockDocumentRepository.Setup(r => r.AddDocumentVersions(
+            It.IsAny<DocumentVersion[]>()))
+            .Throws(new DataAccessException("Database error", new Exception()));
+
+        using var content = new MemoryStream();
+
+        // Act & Assert
+        await Assert.ThrowsAsync<DataAccessException>(() =>
+            _service.UploadNewVersionAsync(
+                1, document, content, 0, "application/pdf"));
+
+        _mockDocumentRepository.Verify(r => r.DeleteDocument(2), Times.Once);
+        _mockFileStorage.Verify(s => s.DeleteAsync("2.pdf"), Times.Once);
+
+        _mockDocumentRepository.Verify(r => r.DeleteDocument(1), Times.Never);
+        _mockFileStorage.Verify(s => s.DeleteAsync("1.pdf"), Times.Never);
+    }
 }

@@ -136,24 +136,41 @@ public class DocumentPresentationTest
     [Fact]
     public async Task Delete_ReturnsNoContent_AndRemovesSearchEntry()
     {
+        // Arrange
+        _mockDocumentService.Setup(s => s.DeleteDocumentGroupAsync(1))
+            .ReturnsAsync(new List<int> { 1, 2 });
+
         // Act
         var result = await _controller.Delete(1, CancellationToken.None);
 
         // Assert
         Assert.IsType<NoContentResult>(result);
-        _mockDocumentService.Verify(s => s.DeleteDocumentAsync(1), Times.Once);
-        _mockSearchService.Verify(s => s.DeleteAsync(1, CancellationToken.None), Times.Once);
+
+        _mockDocumentService.Verify(
+            s => s.DeleteDocumentGroupAsync(1), Times.Once);
+
+        _mockSearchService.Verify(
+            s => s.DeleteAsync(1, CancellationToken.None), Times.Once);
+
+        _mockSearchService.Verify(
+            s => s.DeleteAsync(2, CancellationToken.None), Times.Once);
     }
 
     [Fact]
     public async Task Delete_DoesNotRemoveIndexEntry_WhenDatabaseDeleteFails()
     {
-        _mockDocumentService.Setup(s => s.DeleteDocumentAsync(1))
-            .ThrowsAsync(new DataAccessException("Database unavailable", new Exception()));
+        // Arrange
+        _mockDocumentService.Setup(s => s.DeleteDocumentGroupAsync(1))
+            .ThrowsAsync(new DataAccessException(
+                "Database unavailable", new Exception()));
 
-        await Assert.ThrowsAsync<DataAccessException>(() => _controller.Delete(1, CancellationToken.None));
+        // Act & Assert
+        await Assert.ThrowsAsync<DataAccessException>(() =>
+            _controller.Delete(1, CancellationToken.None));
 
-        _mockSearchService.Verify(s => s.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        _mockSearchService.Verify(
+            s => s.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     [Fact]
