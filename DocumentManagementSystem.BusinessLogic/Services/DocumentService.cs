@@ -140,13 +140,11 @@ namespace DocumentManagementSystem.BusinessLogic.Services
         {
             var existing = _documentRepository.GetDocument(documentId);
 
-            var currentVersion =
-                _documentRepository.GetDocumentVersion(documentId);
+            var currentVersion = _documentRepository.GetDocumentVersion(documentId);
 
             int groupId = currentVersion?.GroupId ?? existing.Id;
 
-            var versions =
-                _documentRepository.GetDocumentVersions(groupId);
+            var versions = _documentRepository.GetDocumentVersions(groupId);
 
             int nextVersion = versions.Count == 0
                 ? 2
@@ -205,8 +203,8 @@ namespace DocumentManagementSystem.BusinessLogic.Services
             if (version == null)
             {
                 return new List<DocumentVersion>
-            {
-            new DocumentVersion
+                {
+                    new DocumentVersion
                     {
                         GroupId = document.Id,
                         DocumentId = document.Id,
