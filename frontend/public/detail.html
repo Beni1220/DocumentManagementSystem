@@ -9,42 +9,47 @@
 <body>
     <main>
         <p><a href="index.html">&larr; Back to all documents</a></p>
+
         <h1 id="title">Document</h1>
         <p id="message" class="error" role="alert"></p>
+
         <dl id="details"></dl>
+
+        <section id="version-section">
+            <h2>Version history</h2>
+
+            <select id="version-select"></select>
+
+            <p id="version-error" class="error"></p>
+        </section>
 
         <form id="edit-form" hidden>
             <h2>Edit</h2>
+
             <label>
                 File name
                 <input name="fileName" required maxlength="100">
             </label>
+
             <label>
                 Description
                 <textarea name="description" maxlength="500"></textarea>
             </label>
+
             <button type="submit">Save changes</button>
             <p id="edit-error" class="error" role="alert"></p>
         </form>
-        <dl id="details">
-            <section id="version-section">
-                <h2>Version history</h2>
 
-                <select id="version-select"></select>
+        <section id="pdf-section">
+            <h2>PDF Preview</h2>
 
-                <p id="version-error" class="error"></p>
-            </section>
+            <iframe id="pdf-preview"
+                    title="PDF Preview"
+                    width="100%"
+                    height="650">
+            </iframe>
+        </section>
 
-            <section id="pdf-section">
-                <h2>PDF Preview</h2>
-
-                <iframe id="pdf-preview"
-                        title="PDF Preview"
-                        width="100%"
-                        height="650">
-                </iframe>
-            </section>
-        </dl>
         <button id="delete-button" class="danger" hidden>
             Delete document and all versions
         </button>

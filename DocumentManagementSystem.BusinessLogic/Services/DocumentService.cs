@@ -88,15 +88,37 @@ namespace DocumentManagementSystem.BusinessLogic.Services
                     Description = saved.Description
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                _logger.LogWarning("Upload of document {DocumentId} failed, rolling back", saved.Id);
+                _logger.LogError(ex,
+                    "Upload of document {DocumentId} failed, rolling back",
+                    saved.Id);
 
                 if (fileStored)
                 {
-                    await _fileStorage.DeleteAsync(objectName);
+                    try
+                    {
+                        await _fileStorage.DeleteAsync(objectName);
+                    }
+                    catch (Exception storageEx)
+                    {
+                        _logger.LogError(storageEx,
+                            "Rollback failed for file {ObjectName}",
+                            objectName);
+                    }
                 }
-                _documentRepository.DeleteDocument(saved.Id);
+
+                try
+                {
+                    _documentRepository.DeleteDocument(saved.Id);
+                }
+                catch (Exception dbEx)
+                {
+                    _logger.LogError(dbEx,
+                        "Rollback failed for document {DocumentId}",
+                        saved.Id);
+                }
+
                 throw;
             }
 
@@ -159,12 +181,18 @@ namespace DocumentManagementSystem.BusinessLogic.Services
                     _documentRepository.AddDocumentVersions(newVersion);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex,
+                    "Could not save version {Version} for group {GroupId}",
+                    nextVersion, groupId);
+
                 await DeleteDocumentAsync(saved.Id);
                 throw;
             }
-
+            _logger.LogInformation(
+                        "Version {Version} created for group {GroupId} with document ID {DocumentId}",
+                        nextVersion, groupId, saved.Id);
             return saved;
         }
 
@@ -215,6 +243,10 @@ namespace DocumentManagementSystem.BusinessLogic.Services
                         objectName);
                 }
             }
+
+            _logger.LogInformation(
+                "Deleted document group containing {Count} versions",
+                documentIds.Count);
 
             return documentIds;
         }

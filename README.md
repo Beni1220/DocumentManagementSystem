@@ -43,3 +43,83 @@ if it doens't work try this
 
 
 To prepare the submission ZIP after running the build and integration test, run `powershell -ExecutionPolicy Bypass -File scripts/package-sprint6.ps1`. It creates `DocumentManagementSystem-Sprint6.zip` without local secrets such as `.env`, build outputs, or archived input files. Upload that ZIP to the Moodle Sprint 6 submission.
+
+## Architecture
+
+The application follows a layered architecture:
+
+- Presentation Layer: REST API and web frontend
+- Business Logic Layer: document management and processing logic
+- Data Access Layer: repositories and database access
+- Domain Layer: entities, DTOs and messages
+
+Dependency Injection is used to reduce coupling between components.
+
+## Technologies
+
+- ASP.NET Core: REST API
+- Entity Framework Core: database access
+- PostgreSQL: metadata and access logs
+- MinIO: PDF storage
+- RabbitMQ: asynchronous communication
+- Tesseract and Ghostscript: OCR processing
+- Elasticsearch: full-text search
+- Google Gemini: document summarization
+- Nginx: reverse proxy and web frontend
+- Docker Compose: containerized deployment
+- xUnit and Moq: unit testing
+
+## Document Versioning
+
+Users can upload new versions of existing documents.
+
+Each version is stored as a separate document with its own
+metadata and PDF file. The DocumentVersion entity connects
+related documents through a GroupId and a version number.
+
+Only the latest version is displayed in the document list.
+Previous versions can be accessed through the version history.
+
+Deleting a document also deletes its associated versions.
+
+## Testing
+
+Run the unit tests from the project root:
+
+    dotnet test DocumentManagementSystem.Test
+
+Unit tests use mocks to isolate the business logic
+and presentation layer from external dependencies.
+
+The integration test verifies the batch processing workflow
+using Docker and PostgreSQL.
+
+## Error Handling
+
+The application uses custom exceptions, structured logging
+and compensating actions to handle failures.
+
+If a document upload fails, the application attempts to
+remove already created database entries and stored files.
+
+## System Overview
+
+```mermaid
+flowchart TD
+    Web[Web Frontend] --> Nginx
+    Nginx --> API[REST API]
+    API --> BL[Business Logic]
+    BL --> DAL[Data Access Layer]
+    DAL --> DB[(PostgreSQL)]
+    BL --> MinIO[(MinIO)]
+    BL --> RabbitMQ
+    API --> ES[(Elasticsearch)]
+    RabbitMQ --> OCR[OCR Worker]
+    RabbitMQ --> IDX[Indexing Worker]
+    RabbitMQ --> AI[GenAI Worker]
+    IDX --> ES
+    AI --> Gemini
+    Batch[Batch Service] --> DB
+    XML[XML Access Logs] --> Batch
+```
+
