@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE accessLogs [ <!ENTITY secret "attacker-controlled"> ]>
+<accessLogs source="demo-xxe">
+  <event id="xx-001" occurredAt="2026-12-09T09:00:00+01:00" actor="&secret;" action="VIEW" resource="document/1" outcome="SUCCESS" />
+</accessLogs>

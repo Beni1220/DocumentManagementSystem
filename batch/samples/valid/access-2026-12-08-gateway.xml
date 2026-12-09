@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessLogs source="external-gateway">
+  <event id="gw-20261208-001" occurredAt="2026-12-08T08:02:11+01:00" actor="alice" action="VIEW"     resource="document/21"        outcome="SUCCESS" />
+  <event id="gw-20261208-002" occurredAt="2026-12-08T08:05:40+01:00" actor="alice" action="DOWNLOAD" resource="document/21"        outcome="SUCCESS" />
+  <event id="gw-20261208-003" occurredAt="2026-12-08T09:13:02+01:00" actor="bob"   action="UPLOAD"   resource="document/22"        outcome="SUCCESS" />
+  <event id="gw-20261208-004" occurredAt="2026-12-08T09:47:55+01:00" actor="carol" action="DELETE"   resource="document/17"        outcome="DENIED"  />
+  <event id="gw-20261208-005" occurredAt="2026-12-08T10:30:00+01:00" actor="dave"  action="SEARCH"   resource="search/tesseract"  outcome="SUCCESS" />
+  <event id="gw-20261208-006" occurredAt="2026-12-08T17:58:20+01:00" actor="bob"   action="VIEW"     resource="document/22"        outcome="SUCCESS" />
+</accessLogs>

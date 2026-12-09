@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessLogs source="demo-rollback">
+  <event id="rb-001" occurredAt="2026-12-09T09:00:00+01:00" actor="ok-user"  action="VIEW" resource="document/1" outcome="SUCCESS" />
+  <event id="rb-002" occurredAt="2026-12-09T09:01:00+01:00" actor="bad-user" action="VIEW" resource="document/1" />
+</accessLogs>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessLogs source="vpn-portal">
+  <event id="vpn-20261209-001" occurredAt="2026-12-09T07:58:03+01:00" actor="erik"  action="LOGIN"  resource="vpn/portal" outcome="SUCCESS" />
+  <event id="vpn-20261209-002" occurredAt="2026-12-09T08:41:17+01:00" actor="frank" action="LOGIN"  resource="vpn/portal" outcome="FAILED"  />
+  <event id="vpn-20261209-003" occurredAt="2026-12-09T08:41:49+01:00" actor="frank" action="LOGIN"  resource="vpn/portal" outcome="SUCCESS" />
+  <event id="vpn-20261209-004" occurredAt="2026-12-09T16:30:00+01:00" actor="erik"  action="LOGOUT" resource="vpn/portal" outcome="SUCCESS" />
+</accessLogs>

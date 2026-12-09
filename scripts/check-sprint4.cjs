@@ -19,7 +19,7 @@ async function main() {
         const document = await response.json();
         console.log(`PDF hochgeladen: ID ${document.id}`);
 
-        // Bei mehreren Seiten braucht die OCR etwas Zeit.
+        
         const deadline = Date.now() + 240000;
         let indexed = false;
         while (Date.now() < deadline) {

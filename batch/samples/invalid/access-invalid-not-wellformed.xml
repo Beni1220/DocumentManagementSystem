@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessLogs source="demo-broken-xml">
+  <event id="nw-001" occurredAt="2026-12-09T09:00:00+01:00" actor="a" action="VIEW" resource="document/1" outcome="SUCCESS" >
+</accessLogs>

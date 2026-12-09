@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessLogs source="ignored-by-pattern">
+  <event id="ign-001" occurredAt="2026-12-09T10:00:00+01:00" actor="x" action="VIEW" resource="document/1" outcome="SUCCESS" />
+</accessLogs>
